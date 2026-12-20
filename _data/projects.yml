@@ -18,6 +18,13 @@
   repo: https://github.com/DevinMB/sassy-routes
   live: https://sassyroutes.devinbutts.net
 
+- name: FrameHub
+  group: live
+  line: E-ink picture frames for family and friends. Send a photo from your phone and battery-powered frames in 3D-printed cases show it, with notes, friend photo drops and over-the-air updates.
+  stack: [Rust, Axum, SQLite, JavaScript, ESP32, C++]
+  repo: https://github.com/DevinMB/e-ink-frames
+  live: https://frames.devinbutts.net
+
 - name: Argus
   group: built
   line: Keeps a homelab watched, patched and deployed from one container. It checks every service, patches each host on a schedule once it has a backup, and deploys Compose stacks from git.
