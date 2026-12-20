@@ -12,11 +12,30 @@ def validator(file)
   end
 end
 
+# The W3C validators are online services. When they're down (5xx, timeouts,
+# connection errors), warn and move on instead of blocking every build.
+# Real validation errors still fail the build.
+SERVICE_ERRORS = [
+  Net::HTTPFatalError, Net::OpenTimeout, Net::ReadTimeout, SocketError,
+  Errno::ECONNREFUSED, Errno::ECONNRESET, Errno::EHOSTUNREACH, OpenSSL::SSL::SSLError
+].freeze
+
 def validate(file)
   puts "Checking #{file}..."
 
   path = File.expand_path "../_site/#{file}", __dir__
-  results = validator(file).validate_file(path)
+  attempts = 0
+  begin
+    attempts += 1
+    results = validator(file).validate_file(path)
+  rescue *SERVICE_ERRORS => e
+    if attempts < 3
+      sleep 5 * attempts
+      retry
+    end
+    puts "::warning::Skipped #{file}: the W3C validator is unavailable (#{e.class}: #{e.message})"
+    return
+  end
 
   return puts "Valid!" if results.errors.empty?
 
